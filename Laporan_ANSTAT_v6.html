@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Analisis ANSTAT v6 — Koherensi Regresi Linear Berganda & Uji Lanjut Antar Fase</title>
+<style>
+  @page {
+    size: A4;
+    margin: 12mm 13mm 13mm 13mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    font-size: 9.2pt;
+    line-height: 1.42;
+    color: #1E293B;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* COVER / HEADER */
+  .doc-header {
+    background: linear-gradient(125deg, #0B1F3A 0%, #0F2942 62%, #0E5A52 100%);
+    color: #FFFFFF;
+    padding: 14px 20px;
+    border-radius: 9px;
+    border-bottom: 4px solid #D97706;
+    margin-bottom: 11px;
+  }
+  .doc-eyebrow {
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: #FCD34D;
+    margin-bottom: 3px;
+  }
+  .doc-header h1 {
+    font-size: 16pt;
+    line-height: 1.18;
+    margin: 0 0 4px 0;
+    font-weight: 800;
+  }
+  .doc-header p {
+    font-size: 8.8pt;
+    color: #CBD5E1;
+    margin: 0 0 8px 0;
+  }
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 8.2pt;
+  }
+  .meta-chip {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 3px 10px;
+    border-radius: 14px;
+    color: #F8FAFC;
+    font-weight: 600;
+  }
+
+  /* HEADINGS */
+  h2 {
+    font-size: 12.5pt;
+    color: #0F2942;
+    border-bottom: 2px solid #0E7C66;
+    padding-bottom: 3px;
+    margin: 16px 0 8px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.5pt;
+    color: #0F2942;
+    margin: 11px 0 5px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 7px 0; }
+  ul, ol { margin: 0 0 8px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+
+  /* BOXES */
+  .box {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid #0F2942;
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin: 8px 0 10px 0;
+    page-break-inside: avoid;
+  }
+  .box.teal {
+    background: #F0FDF4;
+    border-color: #A7F3D0;
+    border-left-color: #0E7C66;
+  }
+  .box.amber {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+    border-left-color: #D97706;
+  }
+  .box.red {
+    background: #FEF2F2;
+    border-color: #FECACA;
+    border-left-color: #C0392B;
+  }
+  .box-title {
+    font-weight: 800;
+    color: #0F2942;
+    margin-bottom: 3px;
+    font-size: 9.8pt;
+  }
+  .box.teal .box-title { color: #065F46; }
+  .box.amber .box-title { color: #92400E; }
+  .box.red .box-title { color: #991B1B; }
+
+  /* GIPO GRID */
+  .gipo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 8px 0 12px 0;
+    page-break-inside: avoid;
+  }
+  .gipo-card {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-top: 3px solid #0F2942;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 9.1pt;
+  }
+  .gipo-card.g { border-top-color: #0E7C66; }
+  .gipo-card.i { border-top-color: #1D4E89; }
+  .gipo-card.p { border-top-color: #D97706; }
+  .gipo-card.o { border-top-color: #C0392B; }
+  .gipo-card strong { display: block; color: #0F2942; margin-bottom: 2px; }
+
+  /* TABLES */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    margin: 7px 0 11px 0;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #0F2942;
+    color: #FFFFFF;
+    padding: 5.5px 6px;
+    text-align: left;
+    font-weight: 700;
+  }
+  td {
+    padding: 4.5px 6px;
+    border-bottom: 1px solid #E2E8F0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  tr.hl td { background: #ECFDF5; font-weight: 700; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ctr { text-align: center; }
+
+  .badge {
+    display: inline-block;
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    font-size: 7.8pt;
+    font-weight: 800;
+  }
+  .b-pass { background: #D1FAE5; color: #065F46; }
+  .b-warn { background: #FEF3C7; color: #92400E; }
+  .b-fail { background: #FEE2E2; color: #991B1B; }
+
+  /* FIGURES */
+  .figure {
+    margin: 10px 0 12px 0;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .figure img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+  }
+  .figcap {
+    font-size: 8.3pt;
+    color: #475569;
+    margin-top: 4px;
+    text-align: left;
+  }
+
+  .page-break { page-break-before: always; }
+  .small-note { font-size: 8.2pt; color: #475569; }
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <div class="doc-eyebrow">Laporan Teknis Analisis Statistika (ANSTAT v6) &bull; Standar GIPO &amp; ASD-STE100</div>
+    <h1>Koherensi Regresi Linear Berganda dan Uji Lanjut Antar Fase pada Ekspor 3 Komoditas Perkebunan Indonesia ke AS</h1>
+    <p>Evaluasi Empiris Skenario A (Regresi + Dummy Fase), Skenario B (Regresi 5 Prediktor &rarr; ANOVA Turunan), dan Skenario C (Two-Way ANOVA Gabungan)</p>
+    <div class="meta-bar">
+      <span class="meta-chip">Komoditas: Sawit (151190), Karet (400122), Kakao (180400)</span>
+      <span class="meta-chip">Periode: Jan 2022 &ndash; Sep 2026 (N = 57/Komoditas; 171 Panel)</span>
+      <span class="meta-chip">Jalur Terpilih: Skenario B + Uji Ketahanan Skenario A</span>
+    </div>
+  </div>
+
+  <!-- 1. RINGKASAN EKSEKUTIF -->
+  <h2>1. Ringkasan Eksekutif &amp; Kerangka GIPO</h2>
+  <div class="box teal">
+    <div class="box-title">Kesimpulan Utama</div>
+    <p><strong>Skenario B</strong> adalah jalur analisis yang paling koheren dan sah secara statistik untuk menjawab evaluasi dosen terkait keterkaitan bagian regresi dan ANOVA. Dari tiga komoditas yang diuji dengan 5 prediktor makro-iklim, hanya <strong>Karet Alam (4001.22)</strong> yang lolos 5/5 asumsi klasik dan uji F simultan (Adj R&sup2; = 41,87%; F = 9,07; p = 3,24&times;10<sup>&minus;6</sup>). Oleh karena itu, hanya Karet Alam yang sah diturunkan ke ANOVA Satu Arah dan Post-Hoc Tukey (F = 9,57; p = 0,00028). Uji ketahanan <strong>Skenario A</strong> mengungkap mekanisme kausal kunci: ketika kurs dan ONI dikontrol bersama dummy fase, seluruh perbedaan antar fase lenyap (p = 0,9026). Penurunan volume Karet di era tarif didorong oleh transmisi kurs rupiah dan indeks ONI.</p>
+  </div>
+
+  <div class="gipo-grid">
+    <div class="gipo-card g">
+      <strong>Goals (G) &mdash; Tujuan</strong>
+      Menyusun alur koheren antara Regresi Linear Berganda dan Uji Lanjut Antar Fase, serta memilih jalur paling valid di antara Skenario A, B, dan C.
+    </div>
+    <div class="gipo-card i">
+      <strong>Input (I) &mdash; Data &amp; Batas Fase</strong>
+      Panel bulanan 3 komoditas HS-6 (N = 57/komoditas), 5 prediktor (Kurs, Tarif &tau;, Brent, ONI, INDPRO), dan 3 fase CSV: F1 (n=39), F2 (n=10), F3 (n=8).
+    </div>
+    <div class="gipo-card p">
+      <strong>Process (P) &mdash; Pohon Keputusan</strong>
+      Menjalankan audit asumsi (Shapiro, Breusch-Pagan, Ramsey RESET, VIF, Durbin-Watson, Breusch-Godfrey) pada varian Level_t, Log_ln_t, dan Level_Lag1.
+    </div>
+    <div class="gipo-card o">
+      <strong>Output (O) &mdash; Artefak Terverifikasi</strong>
+      Skrip R pohon keputusan, workbook Excel 7 sheet, infografis A3 koheren, dan laporan teknis ini dengan angka terverifikasi langsung dari output R.
+    </div>
+  </div>
+
+  <!-- 2. METODOLOGI & DESAIN GERBANG -->
+  <h2>2. Metodologi, Ruang Lingkup Data, dan Gerbang Seleksi</h2>
+  <p>Penelitian ini menguji dinamika volume ekspor bulanan Indonesia ke Amerika Serikat (<code>qty_mt</code>, dalam Metrik Ton) pada periode Januari 2022 hingga September 2026. Penetapan batas fase mengikuti pengelompokan aktual pada data panel induk agar seluruh pengujian konsisten dan dapat direproduksi:</p>
+  <ul>
+    <li><strong>F1 &mdash; Pra-Tarif (Januari 2022 &ndash; Maret 2025, n = 39):</strong> Periode normal sebelum penerapan tarif resiprokal AS.</li>
+    <li><strong>F2 &mdash; Tarif Resiprokal (April 2025 &ndash; Januari 2026, n = 10):</strong> Periode pemberlakuan tarif resiprokal AS terhadap ekspor Indonesia.</li>
+    <li><strong>F3 &mdash; Agreement Reciprocal Trade / ART (Februari 2026 &ndash; September 2026, n = 8):</strong> Periode penyesuaian rezim perjanjian dagang resiprokal.</li>
+  </ul>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Skenario</th>
+        <th>Spesifikasi Model</th>
+        <th>Alur Uji Lanjut</th>
+        <th>Status Empiris</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Skenario A</strong><br><span class="small-note">(Regresi + Dummy)</span></td>
+        <td><code>Y ~ Kurs + Tarif + Brent + ONI + INDPRO + Fase</code></td>
+        <td>Tukey langsung atas kontras dummy fase jika asumsi &amp; F lolos.</td>
+        <td><span class="badge b-warn">ROBUSTNESS CHECK</span><br>Max VIF naik 2&times; (4,57); dummy fase hilang (p = 0,9026).</td>
+      </tr>
+      <tr class="hl">
+        <td><strong>Skenario B</strong><br><span class="small-note">(Rekomendasi Utama)</span></td>
+        <td><code>Y ~ Kurs + Tarif + Brent + ONI + INDPRO</code></td>
+        <td>Komoditas yang lolos 5/5 asumsi &amp; F simultan diturunkan ke ANOVA 1-Arah + Tukey.</td>
+        <td><span class="badge b-pass">JALUR UTAMA</span><br>VIF bersih (&le;2,69); jembatan koheren kuat untuk Karet Alam.</td>
+      </tr>
+      <tr>
+        <td><strong>Skenario C</strong><br><span class="small-note">(Fallback Two-Way)</span></td>
+        <td><code>Y ~ Komoditas + Fase</code> (aditif &amp; interaksi)</td>
+        <td>ANOVA dua arah gabungan 3 komoditas (Level dan Ln).</td>
+        <td><span class="badge b-fail">GUGUR TOTAL</span><br>Shapiro p = 1,14e-11 &amp; Levene p = 1,77e-13.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 3. AUDIT ASUMSI & PERBANDINGAN SKENARIO -->
+  <div class="page-break"></div>
+  <h2>3. Audit Asumsi Klasik &amp; Perbandingan Skenario A, B, dan C</h2>
+  <p>Tabel berikut merangkum audit menyeluruh terhadap 5 asumsi klasik OLS: Normalitas residual (Shapiro-Wilk), Homoskedastisitas (Breusch-Pagan), Linearitas spesifikasi (Ramsey RESET), Multikolinearitas (Max VIF &lt; 5), dan Autokorelasi (Durbin-Watson). Sebuah model dinyatakan lolos penuh jika seluruh 5 uji bernilai p &gt; 0,05 (dan VIF &lt; 5) serta uji F simultan signifikan (p &lt; 0,05).</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Komoditas</th>
+        <th>Skenario &amp; Varian</th>
+        <th class="num">Adj R&sup2;</th>
+        <th class="num">F Simultan (p)</th>
+        <th class="num">Max VIF</th>
+        <th class="num">Shapiro p</th>
+        <th class="num">BP p</th>
+        <th class="num">RESET p</th>
+        <th class="num">DW p</th>
+        <th class="ctr">Status 5/5</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="hl">
+        <td><strong>Karet Alam</strong></td>
+        <td><strong>B &mdash; Level_t (Utama)</strong></td>
+        <td class="num">41,87%</td>
+        <td class="num">9,07 (3,24e-6)</td>
+        <td class="num">2,49</td>
+        <td class="num">0,1581</td>
+        <td class="num">0,3311</td>
+        <td class="num">0,8211</td>
+        <td class="num">0,1174</td>
+        <td class="ctr"><span class="badge b-pass">LOLOS 5/5</span></td>
+      </tr>
+      <tr class="hl">
+        <td><strong>Karet Alam</strong></td>
+        <td><strong>B &mdash; Level_Lag1</strong></td>
+        <td class="num">45,01%</td>
+        <td class="num">10,01 (1,12e-6)</td>
+        <td class="num">2,42</td>
+        <td class="num">0,2479</td>
+        <td class="num">0,2599</td>
+        <td class="num">0,6963</td>
+        <td class="num">0,1745</td>
+        <td class="ctr"><span class="badge b-pass">LOLOS 5/5</span></td>
+      </tr>
+      <tr>
+        <td>Karet Alam</td>
+        <td>A &mdash; Level_t (+Dummy)</td>
+        <td class="num">39,75%</td>
+        <td class="num">6,28 (2,81e-5)</td>
+        <td class="num"><strong>4,57</strong></td>
+        <td class="num">0,1954</td>
+        <td class="num">0,3318</td>
+        <td class="num">0,7827</td>
+        <td class="num">0,0840</td>
+        <td class="ctr"><span class="badge b-pass">LOLOS 5/5*</span></td>
+      </tr>
+      <tr>
+        <td>Kelapa Sawit</td>
+        <td>B &mdash; Level_t</td>
+        <td class="num">14,49%</td>
+        <td class="num">2,90 (0,0223)</td>
+        <td class="num">2,69</td>
+        <td class="num">0,1354</td>
+        <td class="num">0,6764</td>
+        <td class="num" style="color:#B91C1C;font-weight:700;">0,0473</td>
+        <td class="num" style="color:#B91C1C;font-weight:700;">0,0135</td>
+        <td class="ctr"><span class="badge b-warn">3/5 Gagal</span></td>
+      </tr>
+      <tr>
+        <td>Kelapa Sawit</td>
+        <td>A &mdash; Level_t (+Dummy)</td>
+        <td class="num">13,84%</td>
+        <td class="num">2,29 (0,0427)</td>
+        <td class="num">4,55</td>
+        <td class="num">0,1186</td>
+        <td class="num">0,6079</td>
+        <td class="num" style="color:#B91C1C;font-weight:700;">0,0393</td>
+        <td class="num" style="color:#B91C1C;font-weight:700;">0,0117</td>
+        <td class="ctr"><span class="badge b-warn">3/5 Gagal</span></td>
+      </tr>
+      <tr>
+        <td>Kakao</td>
+        <td>B &mdash; Level_t</td>
+        <td class="num">3,56%</td>
+        <td class="num">1,41 (0,2354)</td>
+        <td class="num">2,46</td>
+        <td class="num">0,1883</td>
+        <td class="num">0,1992</td>
+        <td class="num" style="color:#B91C1C;font-weight:700;">0,0274</td>
+        <td class="num">0,3494</td>
+        <td class="ctr"><span class="badge b-fail">4/5 + F NS</span></td>
+      </tr>
+      <tr>
+        <td>Kakao</td>
+        <td>B &mdash; Level_Lag1</td>
+        <td class="num">9,30%</td>
+        <td class="num">2,13 (0,0773)</td>
+        <td class="num">2,39</td>
+        <td class="num">0,4085</td>
+        <td class="num">0,0981</td>
+        <td class="num">0,1198</td>
+        <td class="num">0,3184</td>
+        <td class="ctr"><span class="badge b-warn">5/5, F NS</span></td>
+      </tr>
+      <tr>
+        <td>Kakao</td>
+        <td>A &mdash; Level_t (+Dummy)</td>
+        <td class="num">0,29%</td>
+        <td class="num">1,02 (0,4271)</td>
+        <td class="num">4,57</td>
+        <td class="num">0,3753</td>
+        <td class="num">0,0634</td>
+        <td class="num" style="color:#B91C1C;font-weight:700;">0,0219</td>
+        <td class="num">0,2655</td>
+        <td class="ctr"><span class="badge b-fail">4/5 + F NS</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="small-note">*Catatan: Pada Skenario A (Karet Alam), meski 5/5 asumsi lolos, penambahan dummy fase menaikkan Max VIF dari 2,49 menjadi 4,57 dan membuat efek dummy fase menjadi tidak signifikan (F = 0,103; p = 0,9026). Varian Log_ln_t gagal normalitas pada Sawit (p = 0,00016) dan Karet (p = 0,00080).</p>
+
+  <div class="box red">
+    <div class="box-title">Mengapa Skenario C (Two-Way ANOVA Gabungan) Ditolak?</div>
+    <p>Penggabungan Sawit (~120.000 MT), Karet (~30.000 MT), dan Kakao (~3.000 MT) dalam satu model Two-Way ANOVA melanggar asumsi normalitas dan homogenitas ragam secara ekstrem, baik pada skala Level (Shapiro p = 1,14&times;10<sup>&minus;11</sup>; Levene p = 1,77&times;10<sup>&minus;13</sup>) maupun skala Logaritma Natural (Shapiro p = 7,29&times;10<sup>&minus;7</sup>; Levene p = 0,0073). Oleh karena itu, Skenario C tidak valid digunakan sebagai dasar inferensi.</p>
+  </div>
+
+  <div class="figure">
+    <img src="charts/fig1_tren_3komoditas_fase.png" alt="Tren Volume Ekspor 3 Komoditas">
+    <div class="figcap"><strong>Gambar 1.</strong> Dinamika volume ekspor bulanan ketiga komoditas ke AS (Januari 2022 &ndash; September 2026) beserta rata-rata tiap fase dan status kelulusan gerbang seleksi regresi Skenario B.</div>
+  </div>
+
+  <!-- 4. BEDAH KOEFISIEN PARSIAL -->
+  <div class="page-break"></div>
+  <h2>4. Estimasi Koefisien Regresi &amp; ANOVA Parsial Tipe II (Skenario B)</h2>
+  <p>Pengujian parsial dilakukan menggunakan uji t OLS dan ANOVA Tipe II (yang identik secara matematis dengan F = t&sup2; pada prediktor numerik). Tabel berikut menyajikan hasil lengkap spesifikasi utama <code>Level_t</code> untuk ketiga komoditas.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Komoditas</th>
+        <th>Prediktor</th>
+        <th class="num">Koefisien (b)</th>
+        <th class="num">Std. Error</th>
+        <th class="num">t-hitung</th>
+        <th class="num">F Tipe II</th>
+        <th class="num">p-value</th>
+        <th class="ctr">Signifikansi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="hl">
+        <td><strong>Karet Alam</strong></td>
+        <td><code>kurs_idr_usd</code></td>
+        <td class="num">&minus;5,3804</td>
+        <td class="num">1,8198</td>
+        <td class="num">&minus;2,957</td>
+        <td class="num">8,742</td>
+        <td class="num">0,0047</td>
+        <td class="ctr"><span class="badge b-pass">YA (p&lt;0,01)</span></td>
+      </tr>
+      <tr>
+        <td>Karet Alam</td>
+        <td><code>tau_pct</code></td>
+        <td class="num">&minus;168.997,89</td>
+        <td class="num">97.705,42</td>
+        <td class="num">&minus;1,730</td>
+        <td class="num">2,992</td>
+        <td class="num">0,0897</td>
+        <td class="ctr"><span class="badge b-warn">Marginal</span></td>
+      </tr>
+      <tr>
+        <td>Karet Alam</td>
+        <td><code>brent_usd_bbl</code></td>
+        <td class="num">+127,63</td>
+        <td class="num">94,82</td>
+        <td class="num">+1,346</td>
+        <td class="num">1,812</td>
+        <td class="num">0,1843</td>
+        <td class="ctr">Tidak</td>
+      </tr>
+      <tr>
+        <td>Karet Alam</td>
+        <td><code>oni_index</code></td>
+        <td class="num">&minus;2.602,52</td>
+        <td class="num">1.308,13</td>
+        <td class="num">&minus;1,990</td>
+        <td class="num">3,958</td>
+        <td class="num">0,0520</td>
+        <td class="ctr"><span class="badge b-warn">Marginal</span></td>
+      </tr>
+      <tr>
+        <td>Karet Alam</td>
+        <td><code>indpro</code></td>
+        <td class="num">+302,33</td>
+        <td class="num">1.753,91</td>
+        <td class="num">+0,172</td>
+        <td class="num">0,030</td>
+        <td class="num">0,8638</td>
+        <td class="ctr">Tidak</td>
+      </tr>
+      <tr>
+        <td><strong>Kelapa Sawit</strong></td>
+        <td><code>oni_index</code></td>
+        <td class="num">+13.397,15</td>
+        <td class="num">5.661,51</td>
+        <td class="num">+2,366</td>
+        <td class="num">5,600</td>
+        <td class="num">0,0218</td>
+        <td class="ctr"><span class="badge b-pass">YA (p&lt;0,05)</span></td>
+      </tr>
+      <tr>
+        <td>Kelapa Sawit</td>
+        <td><code>tau_pct</code> (4 lain NS)</td>
+        <td class="num">&minus;1.518,24</td>
+        <td class="num">1.085,23</td>
+        <td class="num">&minus;1,399</td>
+        <td class="num">1,957</td>
+        <td class="num">0,1679</td>
+        <td class="ctr">Tidak</td>
+      </tr>
+      <tr>
+        <td><strong>Kakao</strong></td>
+        <td><code>tau_pct</code></td>
+        <td class="num">&minus;98,82</td>
+        <td class="num">47,02</td>
+        <td class="num">&minus;2,102</td>
+        <td class="num">4,418</td>
+        <td class="num">0,0405</td>
+        <td class="ctr"><span class="badge b-pass">YA (p&lt;0,05)</span></td>
+      </tr>
+      <tr>
+        <td>Kakao</td>
+        <td><code>indpro</code> (3 lain NS)</td>
+        <td class="num">+444,92</td>
+        <td class="num">253,65</td>
+        <td class="num">+1,754</td>
+        <td class="num">3,077</td>
+        <td class="num">0,0854</td>
+        <td class="ctr"><span class="badge b-warn">Marginal</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <div class="box-title">Catatan Uji Ketahanan Jeda 1 Bulan (<code>Level_Lag1</code>, n = 56)</div>
+    <p>Penggunaan jeda 1 bulan untuk kurs, Brent, dan ONI memperkuat temuan utama. Pada <strong>Karet Alam</strong>, Adj R&sup2; meningkat menjadi <strong>45,01%</strong> (F = 10,005; p = 1,12&times;10<sup>&minus;6</sup>) dengan <code>kurs_lag1</code> sangat kuat (b = &minus;7,19 MT/Rp; p = 0,00018***). Pada <strong>Kakao</strong>, seluruh 5 asumsi menjadi lolos dan tarif efektif tetap signifikan (b = &minus;104,50 MT/% tarif; p = 0,0230*), namun F simultan masih marjinal (p = 0,0773).</p>
+  </div>
+
+  <div class="figure">
+    <img src="charts/fig2_karet_driver_kurs_oni.png" alt="Driver Utama Regresi Karet Alam">
+    <div class="figcap"><strong>Gambar 2.</strong> Sebaran volume ekspor Karet Alam terhadap Kurs IDR/USD (Panel A) dan Indeks ONI (Panel B) yang diwarnai menurut fase. Titik F2 (kuning) dan F3 (merah) terkonsentrasi di sisi kanan (kurs lemah &gt; Rp16.000/USD).</div>
+  </div>
+
+  <!-- 5. UJI LANJUT ANTAR FASE KARET ALAM -->
+  <div class="page-break"></div>
+  <h2>5. Uji Lanjut Antar Fase Karet Alam &amp; Bukti Ketahanan Skenario A</h2>
+  <p>Karena hanya Karet Alam yang lolos gerbang regresi Skenario B, pengujian perbandingan antar fase dilakukan secara formal pada komoditas ini. Uji prasyarat ANOVA Satu Arah (<code>Level_MT</code>) terpenuhi penuh: Shapiro-Wilk residual p = 0,8368 dan Bartlett homogenitas ragam p = 0,2064 (Levene p = 0,1502).</p>
+  <p>Uji omnibus membuktikan adanya perbedaan rata-rata volume yang sangat signifikan antar fase: <strong>F(2, 54) = 9,5664 (p = 0,00028***)</strong>. Hasil ini konsisten dengan uji Welch (p = 0,00052) dan nonparametrik Kruskal-Wallis (p = 0,00048).</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Kontras Fase (Karet Alam)</th>
+        <th class="num">Selisih Mean (MT)</th>
+        <th class="ctr">95% CI Tukey (MT)</th>
+        <th class="num">p Tukey (B)</th>
+        <th class="num">p Bonf. (B)</th>
+        <th class="num">p Wilcox.</th>
+        <th class="num">p Tukey (A)*</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="hl">
+        <td><strong>F2 (Tarif Resip.) &minus; F1 (Pra-Tarif)</strong></td>
+        <td class="num"><strong>&minus;8.853,3</strong></td>
+        <td class="ctr">[&minus;16.872,7 ; &minus;833,9]</td>
+        <td class="num"><strong>0,0272*</strong></td>
+        <td class="num"><strong>0,0307*</strong></td>
+        <td class="num"><strong>0,0330*</strong></td>
+        <td class="num">0,9538 (NS)</td>
+      </tr>
+      <tr class="hl">
+        <td><strong>F3 (ART) &minus; F1 (Pra-Tarif)</strong></td>
+        <td class="num"><strong>&minus;14.235,4</strong></td>
+        <td class="ctr">[&minus;23.016,4 ; &minus;5.454,3]</td>
+        <td class="num"><strong>0,00076***</strong></td>
+        <td class="num"><strong>0,00079***</strong></td>
+        <td class="num"><strong>0,00292**</strong></td>
+        <td class="num">0,8945 (NS)</td>
+      </tr>
+      <tr>
+        <td>F3 (ART) &minus; F2 (Tarif Resip.)</td>
+        <td class="num">&minus;5.382,1</td>
+        <td class="ctr">[&minus;16.113,7 ; +5.349,6]</td>
+        <td class="num">0,4533 (NS)</td>
+        <td class="num">0,6962 (NS)</td>
+        <td class="num">0,5053 (NS)</td>
+        <td class="num">0,9516 (NS)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="small-note">*Kolom paling kanan menampilkan p-value kontras Tukey pada Skenario A (setelah mengontrol 5 prediktor makro-iklim dalam regresi). Seluruh efek dummy fase menjadi tidak signifikan.</p>
+
+  <div class="figure">
+    <img src="charts/fig3_karet_anova_tukey_ci.png" alt="ANOVA 1-Arah dan Perbandingan CI Tukey Karet">
+    <div class="figcap"><strong>Gambar 3.</strong> Panel A menunjukkan penurunan rata-rata volume Karet Alam dari 34.557 MT (F1) ke 25.703 MT (F2) dan 20.321 MT (F3). Panel B membandingkan 95% CI Tukey antara Skenario B (hijau, signifikan) dan Skenario A (abu-abu, melintasi garis nol setelah kurs &amp; ONI dikontrol).</div>
+  </div>
+
+  <div class="box teal">
+    <div class="box-title">Sintesis Koherensi: Mengapa Perbandingan B vs A Sangat Berharga?</div>
+    <p>Tanpa Skenario A, pembaca dapat keliru menyimpulkan bahwa tarif AS secara langsung menjatuhkan ekspor Karet Alam sebesar 14.235 MT. Padahal, rata-rata tarif efektif Karet di data panel hampir nol (0,01%). Penggabungan Skenario B dan A meluruskan interpretasi: volume Karet memang turun nyata pada periode tarif dan ART, namun pemicu utamanya adalah <strong>pelemahan kurs Rupiah</strong> (dari Rp15.392 di F1 ke Rp17.494 di F3) serta <strong>tekanan iklim ONI</strong> (+1,14&deg;C di F3) yang terjadi bersamaan pada periode tersebut.</p>
+  </div>
+
+  <!-- 6. PROFIL DESKRIPTIF SAWIT & KAKAO + REKOMENDASI -->
+  <div class="page-break"></div>
+  <h2>6. Profil Deskriptif Sawit &amp; Kakao serta Implikasi Kebijakan</h2>
+  <p>Kelapa Sawit dan Kakao tidak dipaksakan masuk ke uji lanjut Tukey parametrik karena gagal di gerbang asumsi atau F simultan. Keduanya tetap dilaporkan secara transparan melalui statistika deskriptif per fase agar perbandingan lintas komoditas tetap utuh.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Komoditas</th>
+        <th>Fase</th>
+        <th class="ctr">n</th>
+        <th class="num">Mean (MT)</th>
+        <th class="num">SD (MT)</th>
+        <th class="num">CV (%)</th>
+        <th class="num">Median (MT)</th>
+        <th class="num">Tarif (%)</th>
+        <th class="num">Kurs (Rp)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Kelapa Sawit</strong></td>
+        <td>F1 Pra-Tarif</td>
+        <td class="ctr">39</td>
+        <td class="num">125.892,8</td>
+        <td class="num">35.761,1</td>
+        <td class="num">28,4%</td>
+        <td class="num">120.559,3</td>
+        <td class="num">0,00</td>
+        <td class="num">15.392</td>
+      </tr>
+      <tr>
+        <td>Kelapa Sawit</td>
+        <td>F2 Tarif Resip.</td>
+        <td class="ctr">10</td>
+        <td class="num">100.568,4</td>
+        <td class="num">27.951,7</td>
+        <td class="num">27,8%</td>
+        <td class="num">87.959,4</td>
+        <td class="num">11,56</td>
+        <td class="num">16.545</td>
+      </tr>
+      <tr>
+        <td>Kelapa Sawit</td>
+        <td>F3 ART</td>
+        <td class="ctr">8</td>
+        <td class="num">113.503,9</td>
+        <td class="num">31.745,1</td>
+        <td class="num">28,0%</td>
+        <td class="num">107.364,0</td>
+        <td class="num">7,31</td>
+        <td class="num">17.494</td>
+      </tr>
+      <tr>
+        <td><strong>Kakao</strong></td>
+        <td>F1 Pra-Tarif</td>
+        <td class="ctr">39</td>
+        <td class="num">2.955,4</td>
+        <td class="num">1.113,3</td>
+        <td class="num">37,7%</td>
+        <td class="num">2.693,0</td>
+        <td class="num">0,00</td>
+        <td class="num">15.392</td>
+      </tr>
+      <tr>
+        <td>Kakao</td>
+        <td>F2 Tarif Resip.</td>
+        <td class="ctr">10</td>
+        <td class="num">2.864,1</td>
+        <td class="num">1.622,3</td>
+        <td class="num">56,6%</td>
+        <td class="num">2.481,0</td>
+        <td class="num">6,63</td>
+        <td class="num">16.545</td>
+      </tr>
+      <tr>
+        <td>Kakao</td>
+        <td>F3 ART</td>
+        <td class="ctr">8</td>
+        <td class="num">3.087,8</td>
+        <td class="num">585,4</td>
+        <td class="num">19,0%</td>
+        <td class="num">3.178,8</td>
+        <td class="num">0,00</td>
+        <td class="num">17.494</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="figure">
+    <img src="charts/fig4_deskriptif_sawit_kakao.png" alt="Profil Deskriptif Sawit dan Kakao">
+    <div class="figcap"><strong>Gambar 4.</strong> Distribusi volume ekspor per fase untuk Kelapa Sawit (indikasi penurunan nonparametrik pada F2, Kruskal-Wallis p = 0,0456*) dan Kakao (rata-rata relatif datar antar fase, ANOVA p = 0,921, meski volatilitas F2 melonjak ke CV 56,6%).</div>
+  </div>
+
+  <h3>Kesimpulan Akhir &amp; Rekomendasi</h3>
+  <ol>
+    <li><strong>Pertahankan Skenario B sebagai Narasi Utama:</strong> Gunakan aturan gerbang 5/5 asumsi dan F simultan untuk menghubungkan regresi dengan ANOVA Karet Alam secara logis dan transparan.</li>
+    <li><strong>Sertakan Catatan Ketahanan Skenario A:</strong> Tunjukkan bahwa efek dummy fase Karet hilang (p = 0,9026) ketika kurs dan ONI dikontrol agar argumen kausal bebas dari bias korelasi semu.</li>
+    <li><strong>Fokus Kebijakan per Komoditas:</strong> Prioritaskan lindung nilai kurs dan mitigasi risiko iklim untuk Karet Alam; antisipasi anomali ONI dan guncangan awal tarif untuk Kelapa Sawit; serta jaga negosiasi tarif nol (0%) untuk Kakao agar volatilitas pengiriman tetap rendah.</li>
+  </ol>
+
+</body>
+</html>

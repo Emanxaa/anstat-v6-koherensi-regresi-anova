@@ -1,0 +1,7 @@
+~$*.xlsx
+*.tmp
+.Rhistory
+.RData
+.Rproj.user/
+Thumbs.db
+desktop.ini

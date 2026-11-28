@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Infografis ANSTAT v6 — Koherensi Regresi & Uji Lanjut Antar Fase</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1400px;
+    height: 1980px;
+    overflow: hidden;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background: #EEF2F6;
+    color: #1E293B;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER BANNER */
+  .header {
+    background: linear-gradient(120deg, #0B1F3A 0%, #0F2942 58%, #0E5A52 100%);
+    color: #FFFFFF;
+    padding: 24px 34px 20px 34px;
+    border-bottom: 5px solid #D97706;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header-left { max-width: 960px; }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #FCD34D;
+    margin-bottom: 5px;
+  }
+  .header h1 {
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 800;
+    margin-bottom: 7px;
+  }
+  .header p {
+    font-size: 14px;
+    color: #CBD5E1;
+    line-height: 1.38;
+  }
+  .header-pills {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    align-items: flex-end;
+  }
+  .pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #F8FAFC;
+    white-space: nowrap;
+  }
+  .pill.accent {
+    background: #0E7C66;
+    border-color: #34D399;
+  }
+
+  /* MAIN CONTAINER */
+  .main {
+    flex: 1;
+    padding: 16px 26px 14px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .card {
+    background: #FFFFFF;
+    border-radius: 12px;
+    border: 1px solid #CBD5E1;
+    box-shadow: 0 2px 6px rgba(15, 41, 66, 0.06);
+    padding: 13px 16px;
+  }
+  .section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #E2E8F0;
+  }
+  .section-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0F2942;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-badge {
+    background: #0F2942;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+  .step-badge.teal { background: #0E7C66; }
+  .step-badge.amber { background: #B45309; }
+  .section-note {
+    font-size: 12px;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  /* COHERENCE PIPELINE (ROW 1) */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 32px 1.15fr 32px 1.35fr 32px 1.15fr;
+    align-items: center;
+    gap: 4px;
+  }
+  .flow-box {
+    background: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
+    padding: 9px 11px;
+    height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .flow-box.primary { background: #EFF6FF; border-color: #1D4E89; }
+  .flow-box.pass    { background: #ECFDF5; border-color: #0E7C66; }
+  .flow-box.stop    { background: #FFFBEB; border-color: #D97706; }
+  .flow-box h4 {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0F2942;
+    margin-bottom: 3px;
+  }
+  .flow-box.pass h4 { color: #065F46; }
+  .flow-box.stop h4 { color: #92400E; }
+  .flow-box p {
+    font-size: 11.2px;
+    line-height: 1.33;
+    color: #334155;
+  }
+  .arrow {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: #0E7C66;
+  }
+
+  /* ROW 2: TREND + AUDIT TABLE */
+  .chart-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.8px;
+    margin-top: 8px;
+  }
+  th {
+    background: #0F2942;
+    color: #FFFFFF;
+    padding: 6px 8px;
+    text-align: left;
+    font-weight: 700;
+  }
+  td {
+    padding: 5.5px 8px;
+    border-bottom: 1px solid #E2E8F0;
+    color: #1E293B;
+  }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  tr.highlight-row td { background: #ECFDF5; font-weight: 700; }
+  .tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+  .tag-pass { background: #D1FAE5; color: #065F46; }
+  .tag-warn { background: #FEF3C7; color: #92400E; }
+  .tag-fail { background: #FEE2E2; color: #991B1B; }
+
+  /* ROW 3: KARET COHERENT FOCUS (2 COLUMNS) */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 14px;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .kpi {
+    background: #F8FAFC;
+    border-left: 4px solid #0E7C66;
+    border-radius: 6px;
+    padding: 7px 10px;
+  }
+  .kpi.red { border-left-color: #C0392B; }
+  .kpi.navy { border-left-color: #0F2942; }
+  .kpi .k-lbl { font-size: 10.5px; color: #475569; font-weight: 700; text-transform: uppercase; }
+  .kpi .k-val { font-size: 17px; font-weight: 800; color: #0F2942; margin-top: 1px; }
+  .kpi .k-sub { font-size: 10.3px; color: #64748B; }
+
+  .callout {
+    background: #F0FDF4;
+    border: 1.5px solid #0E7C66;
+    border-left: 5px solid #0E7C66;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-top: 8px;
+    font-size: 11.7px;
+    line-height: 1.4;
+    color: #1E293B;
+  }
+  .callout strong { color: #065F46; }
+  .callout.amber {
+    background: #FFFBEB;
+    border-color: #D97706;
+    border-left-color: #D97706;
+  }
+  .callout.amber strong { color: #92400E; }
+
+  /* ROW 4: DESKRIPTIF + KESIMPULAN */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 14px;
+  }
+  .takeaway-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .takeaway-list li {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #1D4E89;
+    border-radius: 7px;
+    padding: 8px 11px;
+    font-size: 11.8px;
+    line-height: 1.38;
+  }
+  .takeaway-list li.teal { border-left-color: #0E7C66; }
+  .takeaway-list li.red  { border-left-color: #C0392B; }
+  .takeaway-list li strong { color: #0F2942; display: block; margin-bottom: 2px; font-size: 12.2px; }
+
+  /* FOOTER */
+  .footer {
+    background: #0F2942;
+    color: #CBD5E1;
+    padding: 11px 28px;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer strong { color: #FCD34D; }
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">Analisis Statistika Terapan (ANSTAT v6) &bull; Koherensi Regresi &amp; Uji Lanjut Antar Fase</div>
+      <h1>Mengapa Ekspor Karet Alam ke AS Turun di Era Tarif?</h1>
+      <p>Bukti Empiris Skenario B (Regresi 5 Prediktor &rarr; ANOVA Fase Turunan) dan Uji Ketahanan Skenario A pada 3 Komoditas Perkebunan Utama Indonesia (Jan 2022 &ndash; Sep 2026)</p>
+    </div>
+    <div class="header-pills">
+      <div class="pill accent">Jalur Terpilih: Skenario B + Robustness A</div>
+      <div class="pill">3 Komoditas HS-6 &bull; 5 Prediktor &bull; 3 Fase CSV (N=57)</div>
+    </div>
+  </div>
+
+  <!-- MAIN BODY -->
+  <div class="main">
+
+    <!-- ROW 1: DECISION GATE COHERENCE FLOW -->
+    <div class="card">
+      <div class="section-bar">
+        <div class="section-title"><span class="step-badge">ALUR KOHERENSI</span> Menjawab Hubungan Regresi &rarr; Uji Lanjut ANOVA Secara Eksplisit</div>
+        <div class="section-note">Skenario C (Two-Way ANOVA Gabungan) gugur total: Shapiro p = 1,14e-11 &amp; Levene p = 1,77e-13</div>
+      </div>
+      <div class="flow-grid">
+        <div class="flow-box primary">
+          <h4>1. Regresi 5 Prediktor (Skenario B)</h4>
+          <p>Uji pengaruh simultan &amp; parsial Kurs, Tarif (&tau;), Minyak Brent, Iklim ONI, dan INDPRO AS per komoditas.</p>
+        </div>
+        <div class="arrow">&rarr;</div>
+        <div class="flow-box primary">
+          <h4>2. Gerbang Seleksi Ketat</h4>
+          <p>Komoditas wajib lolos <b>5/5 asumsi klasik</b> (Normal, Homosked., RESET, VIF&lt;5, DW) dan <b>F simultan (p&lt;0,05)</b>.</p>
+        </div>
+        <div class="arrow">&rarr;</div>
+        <div class="flow-box pass">
+          <h4>3A. Karet Alam LOLOS &rarr; ANOVA &amp; Tukey</h4>
+          <p>Satu-satunya model valid penuh (Adj R&sup2; 41,87%). Sah diturunkan ke ANOVA 1-Arah &amp; Post-Hoc Tukey antar fase.</p>
+        </div>
+        <div class="arrow">|</div>
+        <div class="flow-box stop">
+          <h4>3B. Sawit &amp; Kakao BERHENTI</h4>
+          <p>Sawit gagal RESET/DW; Kakao gagal F simultan. Keduanya berhenti di gerbang parametrik &amp; disajikan deskriptif.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2: TREND + AUDIT SCORECARD -->
+    <div class="card">
+      <div class="section-bar">
+        <div class="section-title"><span class="step-badge">TAHAP 1</span> Dinamika Ekspor Bulanan &amp; Audit Gerbang Seleksi Regresi (Skenario B, Level_t)</div>
+        <div class="section-note">F1 Pra-Tarif (Jan 22&ndash;Mar 25, n=39) &bull; F2 Tarif Resip. (Apr 25&ndash;Jan 26, n=10) &bull; F3 ART (Feb&ndash;Sep 26, n=8)</div>
+      </div>
+      <img src="charts/fig1_tren_3komoditas_fase.png" class="chart-img" style="max-height: 295px; object-fit: contain;" alt="Tren 3 Komoditas">
+      <table>
+        <thead>
+          <tr>
+            <th>Komoditas (HS-6)</th>
+            <th>Asumsi (5/5)</th>
+            <th>Max VIF</th>
+            <th>Adj R&sup2;</th>
+            <th>F Simultan (p)</th>
+            <th>Driver Parsial Utama (ANOVA Tipe II)</th>
+            <th>Keputusan Gerbang</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td>Karet Alam (4001.22)</td>
+            <td><span class="tag tag-pass">LOLOS 5/5</span></td>
+            <td>2,49</td>
+            <td>41,87%</td>
+            <td>9,07 (p = 3,24e-6***)</td>
+            <td>Kurs IDR/USD (b = &minus;5,38; p = 0,0047**) &amp; ONI (p = 0,052)</td>
+            <td><span class="tag tag-pass">LANJUT ANOVA &amp; TUKEY</span></td>
+          </tr>
+          <tr>
+            <td>Kelapa Sawit (1511.90)</td>
+            <td><span class="tag tag-warn">3/5 (RESET, DW)</span></td>
+            <td>2,69</td>
+            <td>14,49%</td>
+            <td>2,90 (p = 0,0223*)</td>
+            <td>Indeks ONI (b = +13.397; p = 0,0218*)</td>
+            <td><span class="tag tag-warn">DESKRIPTIF + KRUSKAL</span></td>
+          </tr>
+          <tr>
+            <td>Kakao (1804.00)</td>
+            <td><span class="tag tag-warn">4/5 (RESET)</span></td>
+            <td>2,46</td>
+            <td>3,56%</td>
+            <td>1,41 (p = 0,2354 NS)</td>
+            <td>Tarif Efektif &tau; (b = &minus;98,8; p = 0,0405*)</td>
+            <td><span class="tag tag-fail">BERHENTI &rarr; DESKRIPTIF</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ROW 3: KARET COHERENT DEEP DIVE -->
+    <div class="card">
+      <div class="section-bar">
+        <div class="section-title"><span class="step-badge teal">TAHAP 2 &bull; FOKUS KOHEREN</span> Karet Alam (4001.22): Dari Driver Regresi ke Perbedaan Antar Fase</div>
+        <div class="section-note">ANOVA 1-Arah Karet lolos prasyarat penuh (Shapiro p = 0,8368; Bartlett p = 0,2064)</div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi navy">
+          <div class="k-lbl">Rata-Rata F1 Pra-Tarif</div>
+          <div class="k-val">34.557 MT</div>
+          <div class="k-sub">SD = 10.255 MT (n = 39)</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">F2 Tarif Resip. vs F1</div>
+          <div class="k-val">&minus;8.853 MT*</div>
+          <div class="k-sub">Mean 25.703 MT (p Tukey = 0,0272)</div>
+        </div>
+        <div class="kpi red">
+          <div class="k-lbl">F3 ART vs F1</div>
+          <div class="k-val">&minus;14.235 MT***</div>
+          <div class="k-sub">Mean 20.321 MT (p Tukey = 0,0008)</div>
+        </div>
+        <div class="kpi navy">
+          <div class="k-lbl">Uji Ketahanan Skenario A</div>
+          <div class="k-val">p = 0,9026 (NS)</div>
+          <div class="k-sub">Dummy fase hilang saat kurs dikontrol</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <img src="charts/fig2_karet_driver_kurs_oni.png" class="chart-img" style="max-height: 280px; object-fit: contain;" alt="Driver Kurs dan ONI Karet">
+          <div class="callout amber">
+            <strong>Transmisi Makro &amp; Iklim:</strong> Setiap pelemahan kurs Rp100/USD menurunkan ekspor Karet sebesar <b>538 MT/bulan</b> (p = 0,0047). Pada F2 dan F3, rata-rata kurs melemah dari Rp15.392 ke Rp16.545 dan Rp17.494, disertai ONI F3 +1,14&deg;C.
+          </div>
+        </div>
+        <div>
+          <img src="charts/fig3_karet_anova_tukey_ci.png" class="chart-img" style="max-height: 280px; object-fit: contain;" alt="ANOVA dan CI Tukey Karet">
+          <div class="callout">
+            <strong>Kunci Jawaban untuk Kritik Koherensi (Skenario B + A):</strong> Volume Karet memang turun nyata pada F2 (&minus;25,6%) dan F3 (&minus;41,2%) dibanding F1. Namun saat dummy fase dimasukkan ke regresi (Skenario A), Max VIF naik ke 4,57 dan seluruh kontras fase lenyap (p &ge; 0,89). Artinya, penurunan ekspor Karet dipicu oleh <b>tekanan kurs dan iklim ONI</b> yang berhimpit dengan era tarif, bukan sekadar label tarif semata.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 4: DESKRIPTIF SAWIT & KAKAO + TAKEAWAYS -->
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="section-bar">
+          <div class="section-title"><span class="step-badge amber">TAHAP 3</span> Profil Deskriptif Sawit &amp; Kakao</div>
+          <div class="section-note">Konteks pembanding (tidak dipaksa ke Tukey parametrik)</div>
+        </div>
+        <img src="charts/fig4_deskriptif_sawit_kakao.png" class="chart-img" style="max-height: 245px; object-fit: contain;" alt="Deskriptif Sawit dan Kakao">
+      </div>
+
+      <div class="card">
+        <div class="section-bar">
+          <div class="section-title"><span class="step-badge">KESIMPULAN &amp; IMPLIKASI</span></div>
+          <div class="section-note">Standar ASD-STE100</div>
+        </div>
+        <ul class="takeaway-list">
+          <li class="teal">
+            <strong>1. Stabilisasi Kurs Lebih Krusial untuk Karet Alam</strong>
+            Penurunan volume Karet pada F2 dan F3 (hingga &minus;14.235 MT) terserap penuh oleh variabel kurs (p = 0,0047) dan ONI. Model jeda 1 bulan (Lag-1) memperkuat hasil ini (Adj R&sup2; = 45,01%; kurs_lag1 p = 0,00018***).
+          </li>
+          <li>
+            <strong>2. Sawit Sensitif Iklim, Kakao Sensitif Tarif Parsial</strong>
+            Sawit turun pada F2 (100.568 MT) lalu pulih parsial di F3 (113.504 MT; Kruskal p = 0,0456*), dengan ONI sebagai pendorong utama. Kakao stabil antar fase (~2.955&ndash;3.088 MT), tetapi tarif &tau; menekan volume secara parsial (&minus;98,8 MT per +1% tarif).
+          </li>
+          <li class="red">
+            <strong>3. Disiplin Statistik Menjaga Validitas Inferensi</strong>
+            Menolak Two-Way ANOVA gabungan (Skenario C) dan membatasi Tukey hanya pada Karet mencegah bias inferensi akibat pelanggaran normalitas, autokorelasi, dan perbedaan skala volume antar komoditas.
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div><strong>Sumber Data:</strong> USITC DataWeb (HS-6 151190, 400122, 180400), Bank Indonesia (Kurs), EIA (Brent), NOAA (ONI), FRED (INDPRO) &bull; Periode Jan 2022 &ndash; Sep 2026 (171 observasi panel).</div>
+    <div><strong>Robustness Lag-1:</strong> Karet lolos 5/5 (Adj R&sup2; 45,01%); Kakao lolos 5/5 (F p=0,077).</div>
+  </div>
+
+</body>
+</html>
